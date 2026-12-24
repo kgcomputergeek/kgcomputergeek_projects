@@ -1,0 +1,8 @@
+# Day 83 - keep generated / local-only files out of the repo
+__pycache__/
+*.pyc
+.venv/
+creds.env
+.env
+# Throwaway output from portfolio-website-colab/verify.py
+portfolio-website-colab/_verify/

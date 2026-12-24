@@ -2,7 +2,9 @@ from flask import Flask, render_template, request
 from dotenv import load_dotenv
 from pathlib import Path
 import os
+import secrets
 import smtplib
+from email.message import EmailMessage
 
 '''
 Day 83 - Portfolio Website
@@ -18,6 +20,7 @@ Optional: to enable the contact form email, create a creds.env file next to this
 file with these keys:
     EMAIL=your_email@gmail.com
     EMAIL_PASSWORD=your_app_password
+    SECRET_KEY=any_long_random_string   (optional)
 '''
 
 # creds.env sits next to this file (same pattern as day60 / day67).
@@ -25,7 +28,9 @@ script_dir = Path(__file__).resolve().parent
 load_dotenv(script_dir / "creds.env")
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY", "8BYkEfBA6O6donzWlSihBXox7C0sKR6b")
+# Never hard-code a secret key in source control - read it from creds.env,
+# or fall back to a random one generated each time the app starts.
+app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY", secrets.token_hex(32))
 
 
 # ---------------------------------------------------------------------------
@@ -124,27 +129,40 @@ def reading():
 def send_contact_email(name, email, phone, subject, message):
     mail_from = os.environ["EMAIL"]
     password = os.environ["EMAIL_PASSWORD"]
-    body = f"Name: {name}\nEmail: {email}\nPhone: {phone}\n\n{message}"
+
+    # EmailMessage handles non-ASCII text (emoji, accents) and strips newlines
+    # out of header values, so a visitor can't inject extra email headers.
+    msg = EmailMessage()
+    msg["Subject"] = f"Portfolio contact: {subject}"
+    msg["From"] = mail_from
+    msg["To"] = mail_from
+    msg["Reply-To"] = email
+    msg.set_content(f"Name: {name}\nEmail: {email}\nPhone: {phone}\n\n{message}")
+
     with smtplib.SMTP("smtp.gmail.com", 587) as connection:
         connection.starttls()
         connection.login(user=mail_from, password=password)
-        connection.sendmail(
-            from_addr=mail_from,
-            to_addrs=mail_from,
-            msg=f"Subject:{subject}\n\n{body}",
-        )
+        connection.send_message(msg)
 
 
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
     if request.method == "POST":
-        send_contact_email(
-            name=request.form["name"],
-            email=request.form["email"],
-            phone=request.form["phone"],
-            subject=request.form["subject"],
-            message=request.form["message"],
-        )
+        try:
+            send_contact_email(
+                name=request.form.get("name", ""),
+                email=request.form.get("email", ""),
+                phone=request.form.get("phone", ""),
+                subject=request.form.get("subject", ""),
+                message=request.form.get("message", ""),
+            )
+        except KeyError:
+            # creds.env is missing EMAIL / EMAIL_PASSWORD
+            error = "The contact form isn't set up yet. Please email me directly instead."
+            return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
+        except (smtplib.SMTPException, OSError, ValueError):
+            error = "Sorry, your message couldn't be sent right now. Please try again later."
+            return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
         return render_template("contact.html", body_class="starter-page-page", msg_sent=True)
     return render_template("contact.html", body_class="starter-page-page", msg_sent=False)
 
