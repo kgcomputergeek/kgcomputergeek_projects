@@ -84,14 +84,12 @@ def ask_human_move(board, player):
     while True:
         answer = input(f"Player {player}, pick a square (1-9): ").strip()
 
-        if not answer.isdigit():
-            print("  Please type a number from 1 to 9.")
+        # Not a whole number ("abc", "2.5", "-1", blank) OR not 1-9 ("0", "10")
+        if not answer.isdigit() or not 1 <= int(answer) <= 9:
+            print("  Invalid input. Please type a number from 1-9.")
             continue
 
         square = int(answer)
-        if not 1 <= square <= 9:
-            print("  That's not on the board. Pick a number from 1 to 9.")
-            continue
 
         position = square - 1          # square 1 -> board[0]
         if board[position] != EMPTY:
@@ -134,22 +132,24 @@ def easy_computer_move(board, player):
 
 
 # ----STEP 6 - HARD COMPUTER: the "minimax" algorithm.-----
+"""
 
-# The computer imagines every possible way the rest of the game could go,
-# assuming BOTH players always make their best move, and scores each ending:
-#     computer wins -> positive    computer loses -> negative    draw -> 0
-# On its own turn it picks the highest score ("max"), and it assumes you'll
-# pick the move that's worst for it ("min") - hence the name "minimax".
-#
-# Winning sooner scores higher (10 - depth), so it goes for the quickest win
-# and drags out a loss as long as possible.
-#
-# Tic Tac Toe is small enough to check EVERY possible game, so the Hard
-# computer can never lose. The best you can do is a draw!
-#
-# In order to "imagine" a move, youwe place the mark, score the board, then erase it
-# again (board[position] = EMPTY) so the real board is left unchanged.
-# ---------------------------------------------------------------------------
+The computer imagines every possible way the rest of the game could go,
+assuming BOTH players always make their best move, and scores each ending:
+    computer wins -> positive    computer loses -> negative    draw -> 0
+On its own turn it picks the highest score ("max"), and it assumes you'll
+pick the move that's worst for it ("min") - hence the name "minimax".
+
+Winning sooner scores higher (10 - depth), so it goes for the quickest win
+and drags out a loss as long as possible.
+
+Tic Tac Toe is small enough to check EVERY possible game, so the Hard
+computer can never lose. The best you can do is a draw!
+
+In order to "imagine" a move, we place the mark, score the board, then erase it
+again (board[position] = EMPTY) so the real board is left unchanged.
+"""
+
 def minimax(board, player_to_move, computer, depth):
     """Score this board from the computer's point of view."""
     winner = get_winner(board)
@@ -194,32 +194,81 @@ def hard_computer_move(board, player):
 
 # ---STEP 4 - THE GAME LOOP---
 
-def ask_choice(prompt, options):
-    """Ask until the answer is one of the allowed options (e.g. "1", "2", "3")."""
+def ask_choice(prompt, options, hint):
+    """Ask until the answer is one of the allowed options (e.g. "1", "2", "3").
+    `hint` is what to tell the player if they type something else."""
     while True:
         answer = input(prompt).strip().lower()
         if answer in options:
             return answer
-        print(f"  Please type one of: {', '.join(options)}")
+        print(f"  Invalid input. Please type {hint}.")
+
+
+def ask_yes_no(prompt):
+    """Ask a yes/no question. Returns True for yes, False for no."""
+    answer = ask_choice(prompt, ["y", "n", "yes", "no"], "y or n")
+    return answer.startswith("y")
+
+
+# The 3 game modes
+TWO_PLAYER = "2 players"
+EASY = "Easy"
+HARD = "Hard"
 
 
 def choose_players():
-    """Asks for the game mode. Returns a dictionary saying who controls X and O:
-    either "human" or a computer-move function."""
+    """Asks for the game mode. Returns (mode, players), where `players` is a
+    dictionary saying who controls X and O: either "human" or a computer-move function."""
     print("How do you want to play?")
     print("  1) 2 players")
     print("  2) vs. computer (Easy)")
     print("  3) vs. computer (Hard - it can't lose!)")
-    mode = ask_choice("Choose 1, 2, or 3: ", ["1", "2", "3"])
+    choice = ask_choice("Choose 1, 2, or 3: ", ["1", "2", "3"], "1, 2, or 3")
 
-    if mode == "1":
-        return {"X": "human", "O": "human"}
+    if choice == "1":
+        return TWO_PLAYER, {"X": "human", "O": "human"}
 
-    computer = easy_computer_move if mode == "2" else hard_computer_move
-    go_first = ask_choice("Do you want to go first as X? (y/n): ", ["y", "n", "yes", "no"])
-    if go_first.startswith("y"):
-        return {"X": "human", "O": computer}
-    return {"X": computer, "O": "human"}
+    if choice == "2":
+        mode, computer = EASY, easy_computer_move
+    else:
+        mode, computer = HARD, hard_computer_move
+
+    if ask_yes_no("Do you want to go first as X? (y/n): "):
+        return mode, {"X": "human", "O": computer}
+    return mode, {"X": computer, "O": "human"}
+
+
+def announce_result(winner, mode, players):
+    """Print a win/draw message that fits the mode being played."""
+    if mode == TWO_PLAYER:
+        if winner is None:
+            print("It's a draw! Nobody wins this round.")
+        else:
+            print(f"Player {winner} wins! Congratulations!")
+        return
+
+    # vs. computer (Easy or Hard)
+    if winner is None:
+        if mode == HARD:
+            print("It's a draw! That's the best anyone can do against Hard mode. Nice!")
+        else:
+            print("It's a draw!")
+    elif players[winner] == "human":
+        # Only possible on Easy - Hard mode can't lose.
+        print(f"You win as {winner}! HUMANS RULE!! Congratulations!")
+    else:
+        print(f"The computer ({winner}) wins! MACHINES RULE!! Better luck next time.")
+
+
+def print_score(score, mode, players):
+    """2 players: show X vs O. vs. computer: show You vs Computer."""
+    if mode == TWO_PLAYER:
+        print(f"Score -> Player X: {score['X']}   Player O: {score['O']}   Draws: {score['Draw']}")
+    else:
+        human = "X" if players["X"] == "human" else "O"
+        computer = other_player(human)
+        print(f"Score -> You ({human}): {score[human]}   "
+              f"Computer ({computer}, {mode}): {score[computer]}   Draws: {score['Draw']}")
 
 
 def play_round(players):
@@ -252,26 +301,17 @@ def main():
     print("   Welcome to Tic Tac Toe!")
     print("=" * 30)
 
-    players = choose_players()
+    mode, players = choose_players()
     score = {"X": 0, "O": 0, "Draw": 0}
 
     while True:
         winner = play_round(players)
 
-        if winner is None:
-            print("It's a draw!")
-            score["Draw"] += 1
-        else:
-            if players[winner] != "human":
-                print(f"The computer ({winner}) wins! Better luck next time.")
-            else:
-                print(f"Player {winner} wins! Congratulations!")
-            score[winner] += 1
+        announce_result(winner, mode, players)
+        score[winner or "Draw"] += 1           # None (a draw) -> "Draw"
+        print_score(score, mode, players)
 
-        print(f"Score -> X: {score['X']}   O: {score['O']}   Draws: {score['Draw']}")
-
-        again = ask_choice("Play again? (y/n): ", ["y", "n", "yes", "no"])
-        if again.startswith("n"):
+        if not ask_yes_no("Play again? (y/n): "):
             print("Thanks for playing!")
             break
 
@@ -280,5 +320,5 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, EOFError):
-        # use Ctrl+C (or closing the input) quits cleanly instead of showing an error.
+        # please use Ctrl+C (or closing the input) quits cleanly instead of showing an error.
         print("\nThanks for playing!")

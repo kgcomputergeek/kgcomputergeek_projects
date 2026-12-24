@@ -10,7 +10,8 @@ A text-based Tic Tac Toe game you play in the terminal.
   way the game could go, so it never loses. (Tested against all 2,000+ possible
   human strategies with zero losses. The best you can get is a draw!)
 - Squares are picked with numbers **1–9**, shown in a guide next to the board
-- Rejects bad input (letters, decimals, negative numbers, `0`, `10`, taken squares)
+- Rejects bad input in every mode (letters, decimals, negative numbers, `0`, `10`) with
+  "Invalid input. Please type a number from 1-9." Taken squares get their own message.
 - Keeps score across rounds, with a "play again?" option
 - `Ctrl+C` quits cleanly
 
@@ -52,9 +53,13 @@ Computer (O) picks square 4.
 ---+---+---     ---+---+---
  O | X |         7 | 8 | 9
 
-The computer (O) wins! Better luck next time.
-Score -> X: 0   O: 1   Draws: 0
+The computer (O) wins! MACHINES RULE!! Better luck next time.
+Score -> You (X): 0   Computer (O, Hard): 1   Draws: 0
 ```
+
+Messages change with the mode. In 2-player mode it's `Player X wins! Congratulations!`.
+Against the computer it's "You" vs. "Computer", and a draw on Hard gets a special
+shout-out, since a draw is the best anyone can do against it.
 
 ## How it works
 
