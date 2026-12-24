@@ -99,11 +99,11 @@ def ask_human_move(board, player):
         return position
 
 
-# ---------------------------------------------------------------------------
+
 # STEP 3 - WIN AND DRAW CHECKS
 # There are only 8 ways to get three in a row, so we just list them all
 # (as board positions 0-8) and check each one.
-# 
+
 WIN_LINES = [
     (0, 1, 2), (3, 4, 5), (6, 7, 8),   # rows
     (0, 3, 6), (1, 4, 7), (2, 5, 8),   # columns
@@ -255,7 +255,9 @@ def announce_result(winner, mode, players):
             print("It's a draw!")
     elif players[winner] == "human":
         # Only possible on Easy - Hard mode can't lose.
-        print(f"You win as {winner}! HUMANS RULE!! Congratulations!")
+        # The computer is a sore loser - this is its roast, from its point of view.
+        print(f"You win as {winner}! Congratulations!")
+        print("Computer: ...HUMANS SUCK!!")
     else:
         print(f"The computer ({winner}) wins! MACHINES RULE!! Better luck next time.")
 
