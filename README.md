@@ -8,6 +8,7 @@ from beginner scripts up through Flask web apps.
 | Project | Day | What it is |
 |---|---|---|
 | [Portfolio Website](day83_files/) ([live site](https://kgreen-portfolio.onrender.com)) | 83 | Personal portfolio built with Flask + Bootstrap, with an "Avid Reader" bookshelf and a working contact form |
+| [Tic Tac Toe](day84_files/) | 84 | Terminal game: 2 players or vs. an unbeatable minimax computer |
 
 ## Course progress challenging but worth it
 
@@ -17,6 +18,7 @@ from beginner scripts up through Flask web apps.
 | 11–20 | Blackjack, debugging, higher/lower game, coffee machine, OOP, Turtle graphics | `Capstone1-Blackjack_files/`, `day13-*`, `day14-…` through `day20_files/` |
 | 21–30 | Snake game, file handling, CSV / pandas, Tkinter GUIs, exception handling | `day21_files/` through `day30_files/` |
 | 83 | Portfolio website (Flask) | [`day83_files/`](day83_files/) |
+| 84 | Tic Tac Toe (terminal game + minimax AI) | [`day84_files/`](day84_files/) |
 
 More days will be added as I complete and clean them up.
 
