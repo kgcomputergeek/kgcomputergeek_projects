@@ -194,11 +194,17 @@ def contact():
                 subject=request.form.get("subject", ""),
                 message=request.form.get("message", ""),
             )
-        except KeyError:
+        except KeyError as missing:
             # EMAIL (or EMAIL_PASSWORD / RESEND_API_KEY) isn't configured
+            app.logger.error("Contact form not configured - missing environment variable %s", missing)
             error = "The contact form isn't set up yet. Please email me directly instead."
             return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
-        except (smtplib.SMTPException, requests.RequestException, OSError, ValueError):
+        except (smtplib.SMTPException, requests.RequestException, OSError, ValueError) as exc:
+            # Log the real reason (shows up in Render's "Logs" tab). For Resend,
+            # its JSON reply explains exactly what it rejected.
+            details = getattr(getattr(exc, "response", None), "text", "")
+            method = "Resend" if os.environ.get("RESEND_API_KEY") else "Gmail SMTP"
+            app.logger.error("Contact email failed via %s: %r %s", method, exc, details)
             error = "Sorry, your message couldn't be sent right now. Please try again later."
             return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
         return render_template("contact.html", body_class="starter-page-page", msg_sent=True)
