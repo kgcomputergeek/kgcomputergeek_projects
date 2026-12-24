@@ -1,0 +1,27 @@
+# Render Blueprint: deploys the Day 83 portfolio website on Render's FREE plan.
+# (Free plan: the site sleeps after ~15 min idle and takes ~30-60s to wake up.)
+#
+# One-time setup:
+#   1. Sign in at https://render.com with GitHub.
+#   2. New > Blueprint > pick the kgcomputergeek_projects repo (branch: master).
+#   3. When prompted, fill in EMAIL and EMAIL_PASSWORD (Gmail app password)
+#      to turn on the contact form. You can leave them blank to skip it.
+# Render then redeploys automatically every time you push to master.
+services:
+  - type: web
+    name: kgreen-portfolio
+    runtime: python
+    plan: free
+    branch: master
+    rootDir: day83_files/portfolio-website
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: EMAIL
+        sync: false
+      - key: EMAIL_PASSWORD
+        sync: false

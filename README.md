@@ -1,1 +1,32 @@
-# kgcomputergeek
+# kgcomputergeek — Python Learning Projects
+
+My work from the **100 Days of Code: The Complete Python Pro Bootcamp** course,
+from beginner scripts up through Flask web apps.
+
+## Featured
+
+| Project | Day | What it is |
+|---|---|---|
+| [Portfolio Website](day83_files/) | 83 | Personal portfolio built with Flask + Bootstrap, with an "Avid Reader" bookshelf and a working contact form |
+
+## Course progress challenging but worth it
+
+| Days | Topics | Where to look |
+|---|---|---|
+| 1–10 | Variables, conditionals, loops, functions, dictionaries | Top-level `.py` files (`tip-calculator.py`, `treasure-island.py`, `Day5-Password Generator.py`, …) and `day10-*` |
+| 11–20 | Blackjack, debugging, higher/lower game, coffee machine, OOP, Turtle graphics | `Capstone1-Blackjack_files/`, `day13-*`, `day14-…` through `day20_files/` |
+| 21–30 | Snake game, file handling, CSV / pandas, Tkinter GUIs, exception handling | `day21_files/` through `day30_files/` |
+| 83 | Portfolio website (Flask) | [`day83_files/`](day83_files/) |
+
+More days will be added as I complete and clean them up.
+
+## Running a project
+
+Most projects are single Python files:
+
+```bash
+python3 "tip-calculator.py"
+```
+
+Flask projects (like Day 83) have their own `requirements.txt`. See the README in
+that folder for setup steps.
