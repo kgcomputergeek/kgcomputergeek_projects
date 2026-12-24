@@ -22,6 +22,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageTk
 
 PREVIEW_SIZE = (600, 450)      # max size of the preview inside the window
 
+# Colors - every widget sets these explicitly, so the app looks the same in
+# macOS Light AND Dark Mode. Each text/background pair passes WCAG AA contrast.
+BG = "#ffffff"          # window background
+BOX_BG = "#f2f2f2"      # preview box background
+TEXT = "#1f1f1f"        # main text (16.5:1 on white)
+MUTED = "#595959"       # secondary text (7.0:1 on white, 6.3:1 on the preview box)
+
 # Upload rules - change these lines to change the limits everywhere.
 MAX_FILE_MB = 20
 SUPPORTED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"]
@@ -111,7 +118,7 @@ class WatermarkApp:
     def __init__(self, window):
         self.window = window
         self.window.title("Image Watermarker")
-        self.window.config(padx=20, pady=20)
+        self.window.config(padx=20, pady=20, bg=BG)
 
         self.original = None       # the full-size image that was opened
         self.image_path = None     # where it came from (to suggest a save name)
@@ -119,27 +126,32 @@ class WatermarkApp:
 
 #rows (R#)
         # R0: Open button + file name
-        tk.Button(window, text="Open Image...", command=self.open_image).grid(row=0, column=0, sticky="w")
-        self.file_label = tk.Label(window, text="No image opened yet", fg="gray")
+        tk.Button(window, text="Open Image...", command=self.open_image,
+                  fg=TEXT, highlightbackground=BG).grid(row=0, column=0, sticky="w")
+        self.file_label = tk.Label(window, text="No image opened yet", bg=BG, fg=MUTED)
         self.file_label.grid(row=0, column=1, columnspan=2, sticky="w", padx=10)
 
         # R1: tell people the upload rules up front
         tk.Label(window, text=f"Choose a {SUPPORTED_TEXT} image under {MAX_FILE_MB} MB.",
-                 fg="gray").grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 0))
+                 bg=BG, fg=MUTED).grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 0))
 
         # R2: watermark text - the preview updates as you type
-        tk.Label(window, text="Watermark text:").grid(row=2, column=0, sticky="w", pady=10)
+        tk.Label(window, text="Watermark text:", bg=BG, fg=TEXT).grid(row=2, column=0, sticky="w", pady=10)
         self.text_var = tk.StringVar(value="© Your Name")
         self.text_var.trace_add("write", lambda *args: self.update_preview())
-        tk.Entry(window, textvariable=self.text_var, width=40).grid(row=2, column=1, sticky="w", padx=10)
+        tk.Entry(window, textvariable=self.text_var, width=40,
+                 bg="#ffffff", fg=TEXT, insertbackground=TEXT,     # insertbackground = cursor color
+                 highlightthickness=1, highlightcolor=TEXT, highlightbackground=MUTED
+                 ).grid(row=2, column=1, sticky="w", padx=10)
 
         self.save_button = tk.Button(window, text="Save Watermarked Image...",
-                                     command=self.save, state="disabled")
+                                     command=self.save, state="disabled",
+                                     fg=TEXT, highlightbackground=BG)
         self.save_button.grid(row=2, column=2, sticky="e")
 
         # R3: preview
         self.preview = tk.Label(window, text="Open an image to see a preview here",
-                                width=70, height=20, bg="#eeeeee")
+                                width=70, height=20, bg=BOX_BG, fg=MUTED)
         self.preview.grid(row=3, column=0, columnspan=3, pady=(10, 0))
 
     def open_image(self):
@@ -180,7 +192,7 @@ class WatermarkApp:
 
         self.image_path = Path(path)
         w, h = self.original.size
-        self.file_label.config(text=f"{self.image_path.name}  ({w} x {h})", fg="black")
+        self.file_label.config(text=f"{self.image_path.name}  ({w} x {h})", fg=TEXT)
         self.save_button.config(state="normal")
         self.update_preview()
 

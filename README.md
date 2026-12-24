@@ -10,6 +10,7 @@ from beginner scripts up through Flask web apps.
 | [Portfolio Website](day83_files/) ([live site](https://kgreen-portfolio.onrender.com)) | 83 | Personal portfolio built with Flask + Bootstrap, with an "Avid Reader" bookshelf and a working contact form |
 | [Tic Tac Toe](day84_files/) | 84 | Terminal game: 2 players or vs. an unbeatable minimax computer |
 | [Image Watermarker](day85_files/) | 85 | Tkinter desktop app: add a text watermark to any image, with live preview |
+| [Typing Speed Test](day86_files/) | 86 | Tkinter app: 60-second WPM test with live color feedback and a saved high score |
 
 ## Course progress challenging but worth it
 
@@ -21,6 +22,7 @@ from beginner scripts up through Flask web apps.
 | 83 | Portfolio website (Flask) | [`day83_files/`](day83_files/) |
 | 84 | Tic Tac Toe (terminal game + minimax AI) | [`day84_files/`](day84_files/) |
 | 85 | Image watermarking desktop app (Tkinter + Pillow) | [`day85_files/`](day85_files/) |
+| 86 | Typing speed test (Tkinter) | [`day86_files/`](day86_files/) |
 
 More days will be added as I complete and clean them up.
 

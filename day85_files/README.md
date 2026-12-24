@@ -33,6 +33,7 @@ support with `brew install python-tk@3.12` (match your Python version).
 | `WatermarkApp` | The Tkinter window: open/save dialogs, text box, live preview |
 | Preview | Watermarks a small copy for speed. The full-size image is only processed on save |
 | `ImageOps.exif_transpose` | Keeps phone photos from showing up sideways |
+| Colors | Set explicitly on every widget, so the app looks the same in macOS Light and Dark Mode (WCAG AA contrast) |
 
 ## Supported files
 
@@ -70,6 +71,18 @@ turned away instantly instead of being loaded into memory first.
 | Special characters (—, é, ñ) | Uses a system font (Arial / Arial Unicode / DejaVu) so they display correctly. Falls back to Pillow's basic font if none is installed |
 | Saving WebP over 16,383 px or JPEG over 65,500 px wide/tall | Those formats' own limits. Shows a "Couldn't save" message, so save as PNG instead |
 | Animated GIFs | Only the first frame is kept |
+
+## Issues I ran into (and how I fixed them)
+
+| Issue | Cause | Fix |
+|---|---|---|
+| **`No module named '_tkinter'`**: the window wouldn't open | Homebrew's Python ships *without* Tkinter. It's a separate package | `brew install python-tk@3.12` |
+| **Huge images silently failed to open** | Pillow refuses images over ~179 megapixels (a memory-safety limit) and raises an error my code wasn't catching | Catch `Image.DecompressionBombError` and show an "Image too large" message |
+| **No guidance on what files were allowed** | The app accepted anything and only failed after trying to open it | Added a hint under the Open button, a **20 MB** limit, and a supported-types list. Both are checked *before* opening, with clear messages |
+| **Long watermark text got cut off** on the left edge (also tiny images) | Font size was based only on image width, not on how long the text is | Measure the text. If it's wider than 90% of the image, shrink the font to fit |
+| **Em dashes and accents (— é ñ) showed as □ boxes** | Pillow's built-in font only has basic characters | Use a real system font (Arial Unicode / Arial / DejaVu), falling back to the built-in one |
+| **Hard-to-read text in macOS Dark Mode** | Only some colors were set, so Tkinter filled in the rest with Dark Mode's white text | Set every widget's colors explicitly. All pass WCAG AA contrast |
+| **An API key was written in the code** (from a Tinify compression idea) | Pasted in while researching | Removed before the first commit. Tinify wasn't needed for a text-only watermark |
 
 ## Resources I used
 
