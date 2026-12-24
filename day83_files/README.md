@@ -9,7 +9,7 @@ template. It has four pages:
 - **Home**: intro and a list of my projects
 - **About**: background and skills
 - **Reading**: an "Avid Reader" bookshelf, with filter tabs for each category
-- **Contact**: a contact form that emails me (via Gmail SMTP)
+- **Contact**: a contact form that emails me (via Resend, with Gmail SMTP as a local fallback)
 
 ## Folders
 
@@ -54,6 +54,10 @@ Without this file the site still works. The contact form just shows a
 **Resend setup:** sign up free at https://resend.com, create an API key, and use
 the same email you signed up with as `EMAIL`. (Until you verify your own domain,
 Resend only delivers to your sign-up email, which is exactly what a contact form needs.)
+Simple & straight to the point, right? This is so cool btw!
+
+> **Tip:** make sure you copy and save your API key right away. Resend only shows
+> it once, and you'll never see it again after you close that screen.
 
 ## Run it in Google Colab
 
