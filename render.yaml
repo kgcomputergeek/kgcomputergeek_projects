@@ -4,8 +4,11 @@
 # One-time setup:
 #   1. Sign in at https://render.com with GitHub.
 #   2. New > Blueprint > pick the kgcomputergeek_projects repo (branch: master).
-#   3. When prompted, fill in EMAIL and EMAIL_PASSWORD (Gmail app password)
-#      to turn on the contact form. You can leave them blank to skip it.
+#   3. When prompted, fill in:
+#        EMAIL          -> the email you signed up to Resend with (messages go here)
+#        RESEND_API_KEY -> your free API key from https://resend.com/api-keys
+#      Leave them blank to skip the contact form for now.
+#      (Gmail SMTP won't work here - Render's free plan blocks email ports.)
 # Render then redeploys automatically every time you push to master.
 services:
   - type: web
@@ -23,5 +26,5 @@ services:
         generateValue: true
       - key: EMAIL
         sync: false
-      - key: EMAIL_PASSWORD
+      - key: RESEND_API_KEY
         sync: false

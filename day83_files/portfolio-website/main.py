@@ -5,6 +5,7 @@ import os
 import secrets
 import smtplib
 from email.message import EmailMessage
+import requests
 
 '''
 Day 83 - Portfolio Website
@@ -17,9 +18,14 @@ Make sure the required packages are installed:
     python -m pip install -r requirements.txt   (Windows)
 
 Optional: to enable the contact form email, create a creds.env file next to this
-file with these keys:
-    EMAIL=your_email@gmail.com
-    EMAIL_PASSWORD=your_app_password
+file (or set these as environment variables on your host, e.g. Render):
+    EMAIL=your_email@gmail.com          (where contact messages are delivered)
+
+  then EITHER (recommended, and required on Render's free plan):
+    RESEND_API_KEY=re_xxxxxxxx          (free key from https://resend.com)
+  OR (works locally; Render's free plan blocks SMTP):
+    EMAIL_PASSWORD=your_gmail_app_password
+
     SECRET_KEY=any_long_random_string   (optional)
 '''
 
@@ -126,23 +132,55 @@ def reading():
     )
 
 
-def send_contact_email(name, email, phone, subject, message):
-    mail_from = os.environ["EMAIL"]
+def send_via_resend(to_addr, subject, body, reply_to):
+    """Send through Resend's web API (plain HTTPS - works on Render's free plan,
+    which blocks the SMTP email ports)."""
+    response = requests.post(
+        "https://api.resend.com/emails",
+        headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}"},
+        json={
+            # Until you verify your own domain with Resend, mail must come from
+            # onboarding@resend.dev and can only go to your Resend sign-up email.
+            "from": os.environ.get("RESEND_FROM", "Portfolio Contact Form <onboarding@resend.dev>"),
+            "to": [to_addr],
+            "subject": subject,
+            "text": body,
+            "reply_to": reply_to,
+        },
+        timeout=10,
+    )
+    response.raise_for_status()
+
+
+def send_via_gmail(to_addr, subject, body, reply_to):
+    """Send through Gmail SMTP (handy when running locally)."""
     password = os.environ["EMAIL_PASSWORD"]
 
     # EmailMessage handles non-ASCII text (emoji, accents) and strips newlines
     # out of header values, so a visitor can't inject extra email headers.
     msg = EmailMessage()
-    msg["Subject"] = f"Portfolio contact: {subject}"
-    msg["From"] = mail_from
-    msg["To"] = mail_from
-    msg["Reply-To"] = email
-    msg.set_content(f"Name: {name}\nEmail: {email}\nPhone: {phone}\n\n{message}")
+    msg["Subject"] = subject
+    msg["From"] = to_addr
+    msg["To"] = to_addr
+    msg["Reply-To"] = reply_to
+    msg.set_content(body)
 
-    with smtplib.SMTP("smtp.gmail.com", 587) as connection:
+    # timeout=10 so a blocked/unreachable server fails fast instead of hanging.
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=10) as connection:
         connection.starttls()
-        connection.login(user=mail_from, password=password)
+        connection.login(user=to_addr, password=password)
         connection.send_message(msg)
+
+
+def send_contact_email(name, email, phone, subject, message):
+    to_addr = os.environ["EMAIL"]  # where contact messages are delivered
+    full_subject = f"Portfolio contact: {subject}"
+    body = f"Name: {name}\nEmail: {email}\nPhone: {phone}\n\n{message}"
+
+    if os.environ.get("RESEND_API_KEY"):
+        send_via_resend(to_addr, full_subject, body, reply_to=email)
+    else:
+        send_via_gmail(to_addr, full_subject, body, reply_to=email)
 
 
 @app.route("/contact", methods=["GET", "POST"])
@@ -157,10 +195,10 @@ def contact():
                 message=request.form.get("message", ""),
             )
         except KeyError:
-            # creds.env is missing EMAIL / EMAIL_PASSWORD
+            # EMAIL (or EMAIL_PASSWORD / RESEND_API_KEY) isn't configured
             error = "The contact form isn't set up yet. Please email me directly instead."
             return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
-        except (smtplib.SMTPException, OSError, ValueError):
+        except (smtplib.SMTPException, requests.RequestException, OSError, ValueError):
             error = "Sorry, your message couldn't be sent right now. Please try again later."
             return render_template("contact.html", body_class="starter-page-page", msg_sent=False, error=error)
         return render_template("contact.html", body_class="starter-page-page", msg_sent=True)

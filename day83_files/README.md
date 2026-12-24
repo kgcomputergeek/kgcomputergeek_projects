@@ -29,16 +29,28 @@ Then open http://127.0.0.1:5002.
 
 ### Optional: enable the contact form
 
-Create a `creds.env` file next to `main.py` (it is git-ignored, so it never gets committed):
+Create a `creds.env` file next to `main.py` (it is git-ignored, so it never gets committed).
+`EMAIL` is where messages are delivered. Then pick one way to send:
 
 ```
 EMAIL=your_email@gmail.com
-EMAIL_PASSWORD=your_gmail_app_password
+
+# Option A: Resend (free, works everywhere including Render's free plan)
+RESEND_API_KEY=re_xxxxxxxx
+
+# Option B: Gmail SMTP (works locally; blocked on Render's free plan)
+EMAIL_PASSWORD=your_16_char_gmail_app_password
+
 SECRET_KEY=any_long_random_string
 ```
 
+If `RESEND_API_KEY` is set, it's used; otherwise the app falls back to Gmail.
 Without this file the site still works. The contact form just shows a
 "not set up yet" message.
+
+**Resend setup:** sign up free at https://resend.com, create an API key, and use
+the same email you signed up with as `EMAIL`. (Until you verify your own domain,
+Resend only delivers to your sign-up email, which is exactly what a contact form needs.)
 
 ## Run it in Google Colab
 
@@ -47,5 +59,8 @@ Open `portfolio-website-colab/Day83_Portfolio_Website.ipynb` in Colab and run al
 
 ## Deploy it (Render)
 
-The repo root contains a `render.yaml` that deploys this app. See the main
-[README](../README.md) or the steps in `render.yaml`.
+The repo root contains a [`render.yaml`](../render.yaml) that deploys this app on
+Render's free plan. Sign in to https://render.com with GitHub, choose
+**New → Blueprint**, pick this repo, and fill in `EMAIL` and `RESEND_API_KEY`
+when prompted. The free plan sleeps after ~15 minutes idle, so the first visit
+after that takes ~30–60 seconds to load.
