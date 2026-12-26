@@ -7,7 +7,10 @@ data as the Day 66 cafe API.
 **Live site:** https://kgreen-cafe-wifi.onrender.com
 *(free hosting: the first visit after ~15 minutes idle takes 30–60 seconds to wake up)*
 
-<!-- Screenshot: add one here, e.g. ![Cafe site screenshot](screenshot.png) -->
+<img src="added%20cafe%20-%20FILTER-local%20cafe.jpeg" alt="Cafe card for FILTER-Coffee Parlor, added through the form" width="320">
+
+*A cafe I added with the **Add a cafe** form: all four amenities checked, and the
+"No photo available" picture filling in for the photo.*
 
 ## Features
 
