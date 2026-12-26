@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Add a cafe · Laptop-Friendly Cafes{% endblock %}
+
+{% macro field(f, help=None) %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {{ f(class="form-control" + (" is-invalid" if f.errors else ""), **kwargs) }}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+    {% for error in f.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-9 col-lg-7">
+    <h1 class="h2 mb-1">Add a cafe</h1>
+    <p class="muted mb-4">Know a good spot to work from? Share it.</p>
+
+    <form method="post" class="form-card" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.name) }}
+      {{ field(form.location, list="location-list") }}
+      <datalist id="location-list">
+        {% for place in locations %}<option value="{{ place }}">{% endfor %}
+      </datalist>
+      {{ field(form.map_url, help="In Google Maps, click Share, then Copy link.", placeholder="https://maps.app.goo.gl/...") }}
+      {{ field(form.img_url, help="Right-click a photo of the cafe online and choose Copy Image Address.", placeholder="https://...") }}
+
+      <div class="row">
+        <div class="col-sm-6 mb-3">
+          {{ form.seats.label(class="form-label") }}
+          {{ form.seats(class="form-select") }}
+        </div>
+        <div class="col-sm-6">
+          {{ field(form.coffee_price, placeholder="£2.50") }}
+        </div>
+      </div>
+
+      <fieldset class="mb-4">
+        <legend class="form-label">What does it have?</legend>
+        {% for box in [form.has_wifi, form.has_sockets, form.can_take_calls, form.has_toilet] %}
+          <div class="form-check form-check-inline">
+            {{ box(class="form-check-input") }}
+            {{ box.label(class="form-check-label") }}
+          </div>
+        {% endfor %}
+      </fieldset>
+
+      {{ form.submit(class="btn btn-coffee") }}
+      <a class="btn btn-outline-coffee ms-2" href="{{ url_for('home') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

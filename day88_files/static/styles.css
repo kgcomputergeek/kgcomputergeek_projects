@@ -1,0 +1,75 @@
+/* Every text color is checked against its background for WCAG AA (4.5:1 or more). */
+:root {
+  --bg: #faf7f2;          /* warm off-white page */
+  --surface: #ffffff;     /* cards, forms */
+  --text: #1f1f1f;        /* 16:1 on --bg */
+  --muted: #595959;       /* 6.6:1 on --bg */
+  --espresso: #3b2a20;    /* nav + headings, 13:1 on --bg */
+  --coffee: #8a4b1f;      /* buttons, white text on it is 6.6:1 */
+  --coffee-dark: #6b3915;
+  --yes-bg: #e3f1e6;
+  --yes-text: #1b6e34;    /* 5.6:1 on --yes-bg */
+  --no-bg: #f2f2f2;
+  --no-text: #595959;     /* 6.4:1 on --no-bg */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.site-nav { background: var(--espresso); }
+.site-nav .navbar-brand,
+.site-nav .nav-link { color: #ffffff; }
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus { color: #f3d9b1; text-decoration: underline; }
+
+.hero { text-align: center; padding: 1.5rem 0 1rem; }
+.hero h1 { color: var(--espresso); font-weight: 700; }
+.hero .lead { color: var(--muted); }
+
+.filters,
+.form-card {
+  background: var(--surface);
+  border: 1px solid #e4dccf;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.result-count, .muted { color: var(--muted); }
+.result-count { margin: 1rem 0; }
+
+.btn-coffee { background: var(--coffee); border-color: var(--coffee); color: #ffffff; }
+.btn-coffee:hover,
+.btn-coffee:focus { background: var(--coffee-dark); border-color: var(--coffee-dark); color: #ffffff; }
+.btn-outline-coffee { border: 1px solid var(--coffee); color: var(--coffee); background: var(--surface); }
+.btn-outline-coffee:hover,
+.btn-outline-coffee:focus { background: var(--coffee); color: #ffffff; }
+
+.cafe-card { border: 1px solid #e4dccf; border-radius: 0.75rem; overflow: hidden; }
+.cafe-card .card-img-top { aspect-ratio: 16 / 10; object-fit: cover; background: #efe6d8; }
+.cafe-card .card-title { color: var(--espresso); }
+.cafe-meta { color: var(--muted); margin-bottom: 0.5rem; }
+
+.amenities {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.amenities li { font-size: 0.85rem; padding: 0.2rem 0.6rem; border-radius: 999px; }
+.amenities .yes { background: var(--yes-bg); color: var(--yes-text); font-weight: 600; }
+.amenities .no { background: var(--no-bg); color: var(--no-text); }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+
+.site-footer { color: var(--muted); padding: 2rem 0; font-size: 0.9rem; text-align: center; }
+.site-footer a { color: var(--coffee); }
+
+/* Visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #e0a84f;
+  outline-offset: 2px;
+}

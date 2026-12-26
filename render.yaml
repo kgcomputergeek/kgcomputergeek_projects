@@ -28,3 +28,22 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+
+  # Day 88: Cafe & Wifi website (Flask + SQLite).
+  # Free plan has no permanent disk, so cafes added on the live site reset to the
+  # starter list (cafes.db) whenever the service restarts or redeploys.
+  - type: web
+    name: kgreen-cafe-wifi
+    runtime: python
+    plan: free
+    branch: master
+    rootDir: day88_files
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_KEY        # password for deleting cafes (leave blank = deleting off)
+        sync: false

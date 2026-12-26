@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not found · Laptop-Friendly Cafes{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+  <h1 class="h3">Page not found</h1>
+  <p>That page or cafe doesn't exist (it may have been deleted).</p>
+  <a class="btn btn-coffee" href="{{ url_for('home') }}">Back to all cafes</a>
+</div>
+{% endblock %}

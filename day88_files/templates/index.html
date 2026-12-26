@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="hero">
+  <h1>Find a cafe to work from</h1>
+  <p class="lead">London cafes with Wi-Fi, power sockets, and room for your laptop.</p>
+</header>
+
+<form class="filters" method="get" action="{{ url_for('home') }}">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="q">Search by name</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ search }}" placeholder="e.g. Social">
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="location">Neighborhood</label>
+      <select class="form-select" id="location" name="location">
+        <option value="">All neighborhoods</option>
+        {% for place in locations %}
+          <option value="{{ place }}" {% if place == location %}selected{% endif %}>{{ place }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <fieldset class="col-12 col-md-5">
+      <legend class="form-label">Must have</legend>
+      {% for key, (column, label) in amenities.items() %}
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" name="has" value="{{ key }}"
+                 id="has-{{ key }}" {% if key in chosen %}checked{% endif %}>
+          <label class="form-check-label" for="has-{{ key }}">{{ label }}</label>
+        </div>
+      {% endfor %}
+    </fieldset>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <button class="btn btn-coffee" type="submit">Filter</button>
+    <a class="btn btn-outline-coffee" href="{{ url_for('home') }}">Clear</a>
+  </div>
+</form>
+
+<p class="result-count">Showing {{ cafes|length }} of {{ total }} cafes</p>
+
+{% if cafes %}
+<div class="row g-4">
+  {% for cafe in cafes %}
+  <div class="col-12 col-sm-6 col-lg-4" id="cafe-{{ cafe.id }}">
+    <article class="card cafe-card h-100">
+      <img class="card-img-top" src="{{ cafe.img_url }}" alt="Photo of {{ cafe.name }}"
+           loading="lazy" referrerpolicy="no-referrer"
+           data-fallback="{{ url_for('static', filename='cafe-placeholder.svg') }}"
+           onerror="this.onerror = null; this.src = this.dataset.fallback;">
+      <div class="card-body d-flex flex-column">
+        <h2 class="card-title h5">{{ cafe.name }}</h2>
+        <p class="cafe-meta">📍 {{ cafe.location }}</p>
+
+        <ul class="amenities">
+          {% for key, (column, label) in amenities.items() %}
+            {% if cafe[column] %}
+              <li class="yes">✓ {{ label }}</li>
+            {% else %}
+              <li class="no">✗ {{ label }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+
+        <p class="cafe-meta mb-3">
+          🪑 {{ cafe.seats or "?" }} seats · ☕ {{ cafe.coffee_price or "price unknown" }}
+        </p>
+
+        <div class="mt-auto d-flex gap-2">
+          <a class="btn btn-coffee btn-sm" href="{{ cafe.map_url }}" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+          <button type="button" class="btn btn-outline-danger btn-sm ms-auto"
+                  data-bs-toggle="modal" data-bs-target="#delete-modal"
+                  data-action="{{ url_for('delete_cafe', cafe_id=cafe.id) }}"
+                  data-name="{{ cafe.name }}">Delete</button>
+        </div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No cafes match those filters.</p>
+  <a class="btn btn-outline-coffee" href="{{ url_for('home') }}">Clear filters</a>
+</div>
+{% endif %}
+
+<!-- One delete dialog, shared by every card. JavaScript fills in which cafe. -->
+<div class="modal fade" id="delete-modal" tabindex="-1" aria-labelledby="delete-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" id="delete-form">
+      {{ delete_form.hidden_tag() }}
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="delete-title">Delete <span id="delete-name"></span>?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Only the site admin can delete cafes.</p>
+        {{ delete_form.admin_key.label(class="form-label") }}
+        {{ delete_form.admin_key(class="form-control", autocomplete="off") }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-coffee" data-bs-dismiss="modal">Cancel</button>
+        {{ delete_form.submit(class="btn btn-danger") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("delete-modal").addEventListener("show.bs.modal", (event) => {
+    const button = event.relatedTarget;
+    document.getElementById("delete-form").action = button.dataset.action;
+    document.getElementById("delete-name").textContent = button.dataset.name;
+  });
+</script>
+{% endblock %}
