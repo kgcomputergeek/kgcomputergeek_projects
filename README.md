@@ -15,6 +15,7 @@ from beginner scripts up through Flask web apps.
 | [Cafe & Wifi Website](day88_files/) ([live site](https://kgreen-cafe-wifi.onrender.com)) | 88 | Flask + SQLite site listing laptop-friendly London cafes, with filters, an add form, and a JSON API |
 | [HazLo Listas!](day89_files/) ([live site](https://kgreen-todo.onrender.com)) | 89 | Flask + SQLAlchemy to-do lists: private links, due dates with overdue badges, filters |
 | [Disappearing Text](day90_files/) | 90 | Tkinter writing app: stop typing for 5 seconds and your words burn into an ash-and-ember animation |
+| [PDF to Audiobook](day91_files/) | 91 | Tkinter app: reads a PDF aloud with your computer's own voices, with speed controls, sentence highlighting, and save-to-audio |
 
 ## Course progress challenging but worth it
 
@@ -31,6 +32,7 @@ from beginner scripts up through Flask web apps.
 | 88 | Cafe & Wifi website (Flask + SQLite, on Render) | [`day88_files/`](day88_files/) |
 | 89 | HazLo Listas! to-do list website (Flask + SQLAlchemy, on Render) | [`day89_files/`](day89_files/) |
 | 90 | Disappearing text writing app (Tkinter + Canvas animation) | [`day90_files/`](day90_files/) |
+| 91 | PDF to audiobook converter (Tkinter + pyttsx3 + pypdf) | [`day91_files/`](day91_files/) |
 
 More days will be added as I complete and clean them up.
 
