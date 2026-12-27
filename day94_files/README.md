@@ -10,7 +10,12 @@ it watches the strip of the game in front of the dinosaur, spots cacti and birds
 - **pygame** shows the bot's "robot vision" live: the dino (blue), what it's about to
   jump over (green), duck under (orange), or ignore (gray), plus speed, jumps, and best time
 
-**Best test run: 120 seconds, 0 crashes, score 1,745, all the way to the game's top speed.**
+![The robot vision window (bottom) next to the Chrome game it's playing (top right)](dino%20bot%20robot%20vision%20and%20chrome%20instance%20game%20run.JPG)
+
+*Two windows at once: Chrome (top right) is the real game, opened and controlled by Selenium.
+The "robot vision" pygame window (bottom) is the bot's computer vision: the strip in front of the dino,
+with a green box on the cactus it's about to jump. This run reached a high score of **17,220**
+and played for **916 seconds (over 15 minutes)** without crashing.*
 
 ## Run it
 
