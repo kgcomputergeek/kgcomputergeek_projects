@@ -1,0 +1,4 @@
+Pillow
+numpy
+scikit-learn
+artutils==0.0.3

@@ -16,6 +16,7 @@ from beginner scripts up through Flask web apps.
 | [HazLo Listas!](day89_files/) ([live site](https://kgreen-todo.onrender.com)) | 89 | Flask + SQLAlchemy to-do lists: private links, due dates with overdue badges, filters |
 | [Disappearing Text](day90_files/) | 90 | Tkinter writing app: stop typing for 5 seconds and your words burn into an ash-and-ember animation |
 | [PDF to Audiobook](day91_files/) | 91 | Tkinter app: reads a PDF aloud with your computer's own voices, with speed controls, sentence highlighting, and save-to-audio |
+| [Color Palette Generator](day92_files/) | 92 | Tkinter app: finds an image's 10 most common colors with KMeans, click-to-copy HEX codes, and complementary colors |
 
 ## Course progress challenging but worth it
 
@@ -33,6 +34,7 @@ from beginner scripts up through Flask web apps.
 | 89 | HazLo Listas! to-do list website (Flask + SQLAlchemy, on Render) | [`day89_files/`](day89_files/) |
 | 90 | Disappearing text writing app (Tkinter + Canvas animation) | [`day90_files/`](day90_files/) |
 | 91 | PDF to audiobook converter (Tkinter + pyttsx3 + pypdf) | [`day91_files/`](day91_files/) |
+| 92 | Image color palette generator (Tkinter + KMeans + artutils) | [`day92_files/`](day92_files/) |
 
 More days will be added as I complete and clean them up.
 
