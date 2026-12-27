@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>HazLo Listas!</h1>
+  <p class="lead">Make a list, check things off, feel great. No sign-up needed.</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <form method="post" action="{{ url_for('new_list') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-accent btn-lg" type="submit">Start a new list</button>
+    </form>
+    <form method="post" action="{{ url_for('new_list') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="sample" value="1">
+      <button class="btn btn-outline-accent btn-lg" type="submit">Try a sample list</button>
+    </form>
+  </div>
+  <p class="muted small mt-3">Each list gets its own private link. Bookmark it to come back later.</p>
+</section>
+
+{% if recent %}
+<section class="panel mx-auto" style="max-width: 36rem;">
+  <h2 class="h5">Your recent lists</h2>
+  <ul class="list-unstyled mb-0">
+    {% for lst in recent %}
+      {% set left = lst.tasks | rejectattr("done") | list | length %}
+      <li class="recent-item">
+        <a href="{{ url_for('show_list', slug=lst.slug) }}">{{ lst.title }}</a>
+        <span class="muted small">{{ left }} to do</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

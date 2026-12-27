@@ -47,3 +47,21 @@ services:
         generateValue: true
       - key: ADMIN_KEY        # password for deleting cafes (leave blank = deleting off)
         sync: false
+
+  # Day 89: To-do list website (Flask + SQLAlchemy). Each list has its own private link.
+  # Same free-plan note: lists are wiped when the service restarts or redeploys.
+  - type: web
+    name: kgreen-todo
+    runtime: python
+    plan: free
+    branch: master
+    rootDir: day89_files
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TZ               # so "due today" / "overdue" use Central time, not UTC
+        value: America/Chicago

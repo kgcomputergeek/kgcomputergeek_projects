@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.title }} · HazLo Listas!{% endblock %}
+
+{% macro button(action, label, css, aria=None) %}
+  <form method="post" action="{{ action }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="{{ css }}" {% if aria %}aria-label="{{ aria }}"{% endif %}>{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 44rem;">
+
+  <!-- Title: click to rename (uses <details>, so no JavaScript needed) -->
+  <details class="rename">
+    <summary><h1 class="h2 d-inline">{{ todo_list.title }}</h1> <span class="edit-hint">✎ rename</span></summary>
+    <form method="post" action="{{ url_for('rename_list', slug=todo_list.slug, show=show) }}" class="d-flex gap-2 mt-2">
+      {{ rename_form.hidden_tag() }}
+      {{ rename_form.title(class="form-control", maxlength=100, **{"aria-label": "List name"}) }}
+      {{ rename_form.submit(class="btn btn-accent") }}
+    </form>
+  </details>
+
+  <p class="muted">
+    {% if total == 0 %}Nothing here yet. Add your first task below.
+    {% elif left == 0 %}🎉 ¡Listo! Everything is done.
+    {% else %}{{ left }} of {{ total }} task{{ "s" if total != 1 }} left to do.{% endif %}
+  </p>
+
+  <!-- Add a task -->
+  <form method="post" action="{{ url_for('add_task', slug=todo_list.slug, show=show) }}" class="panel add-form">
+    {{ task_form.hidden_tag() }}
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-sm">
+        {{ task_form.text.label(class="form-label") }}
+        {{ task_form.text(class="form-control", maxlength=200, placeholder="e.g. Finish Day 90", autofocus=true) }}
+      </div>
+      <div class="col-7 col-sm-auto">
+        {{ task_form.due.label(class="form-label") }}
+        {{ task_form.due(class="form-control") }}
+      </div>
+      <div class="col-5 col-sm-auto">
+        {{ task_form.submit(class="btn btn-accent w-100") }}
+      </div>
+    </div>
+  </form>
+
+  <!-- Filter tabs -->
+  <nav class="filters" aria-label="Show tasks">
+    {% for key, label in [("all", "All"), ("active", "To do"), ("done", "Done")] %}
+      <a href="{{ url_for('show_list', slug=todo_list.slug, show=key) }}"
+         class="filter-tab {{ 'active' if show == key }}"
+         {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  <!-- The tasks -->
+  {% if tasks %}
+  <ul class="task-list">
+    {% for task in tasks %}
+      {% set status = task.status(today) %}
+      <li class="task {{ 'is-done' if task.done }}">
+        {{ button(url_for('toggle_task', slug=todo_list.slug, task_id=task.id, show=show),
+                  "☑" if task.done else "☐", "check-btn",
+                  ("Mark not done: " if task.done else "Mark done: ") ~ task.text) }}
+        <div class="task-body">
+          <span class="task-text">{{ task.text }}</span>
+          {% if task.due %}
+            <span class="due {{ status or '' }}">
+              {% if status == "overdue" %}Overdue · {% elif status == "today" %}Due today · {% endif %}
+              {{ task.due.strftime("%b") }} {{ task.due.day }}
+            </span>
+          {% endif %}
+        </div>
+        {{ button(url_for('delete_task', slug=todo_list.slug, task_id=task.id, show=show),
+                  "✕", "delete-btn", "Delete: " ~ task.text) }}
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="empty">{% if show == "done" %}No finished tasks yet.{% elif show == "active" %}Nothing left to do!{% else %}No tasks yet.{% endif %}</p>
+  {% endif %}
+
+  {% if total - left > 0 %}
+  <div class="text-end mt-3">
+    {{ button(url_for('clear_done', slug=todo_list.slug, show=show), "Clear finished tasks", "btn btn-outline-accent btn-sm") }}
+  </div>
+  {% endif %}
+
+  <div class="panel share mt-4">
+    <strong>🔖 Save this link</strong> to come back to this list (anyone with it can view and edit):
+    <code class="d-block mt-1">{{ request.url_root }}list/{{ todo_list.slug }}</code>
+  </div>
+</div>
+{% endblock %}

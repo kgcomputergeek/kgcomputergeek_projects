@@ -13,6 +13,7 @@ from beginner scripts up through Flask web apps.
 | [Typing Speed Test](day86_files/) | 86 | Tkinter app: 60-second WPM test with live color feedback and a saved high score |
 | [Breakout](day87_files/) | 87 | Turtle arcade game: paddle, ball, and 152 multi-hit bricks, with lives, pause, and a saved high score |
 | [Cafe & Wifi Website](day88_files/) ([live site](https://kgreen-cafe-wifi.onrender.com)) | 88 | Flask + SQLite site listing laptop-friendly London cafes, with filters, an add form, and a JSON API |
+| [HazLo Listas!](day89_files/) ([live site](https://kgreen-todo.onrender.com)) | 89 | Flask + SQLAlchemy to-do lists: private links, due dates with overdue badges, filters |
 
 ## Course progress challenging but worth it
 
@@ -27,6 +28,7 @@ from beginner scripts up through Flask web apps.
 | 86 | Typing speed test (Tkinter) | [`day86_files/`](day86_files/) |
 | 87 | Breakout game (Turtle) | [`day87_files/`](day87_files/) |
 | 88 | Cafe & Wifi website (Flask + SQLite, on Render) | [`day88_files/`](day88_files/) |
+| 89 | HazLo Listas! to-do list website (Flask + SQLAlchemy, on Render) | [`day89_files/`](day89_files/) |
 
 More days will be added as I complete and clean them up.
 
