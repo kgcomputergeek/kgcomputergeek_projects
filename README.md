@@ -18,6 +18,7 @@ from beginner scripts up through Flask web apps.
 | [PDF to Audiobook](day91_files/) | 91 | Tkinter app: reads a PDF aloud with your computer's own voices, with speed controls, sentence highlighting, and save-to-audio |
 | [Color Palette Generator](day92_files/) | 92 | Tkinter app: finds an image's 10 most common colors with KMeans, click-to-copy HEX codes, and complementary colors |
 | [Book Scraper](day93_files/) | 93 | Scrapy spider that collects 1,000 books (price, rating, stock, category) into a CSV, plus a pandas report |
+| [Dino Bot](day94_files/) | 94 | Bot that plays the Chrome T-Rex game by reading its pixels (Selenium + OpenCV), with a pygame "robot vision" window |
 
 ## Course progress challenging but worth it
 
@@ -37,6 +38,7 @@ from beginner scripts up through Flask web apps.
 | 91 | PDF to audiobook converter (Tkinter + pyttsx3 + pypdf) | [`day91_files/`](day91_files/) |
 | 92 | Image color palette generator (Tkinter + KMeans + artutils) | [`day92_files/`](day92_files/) |
 | 93 | Custom web scraper (Scrapy + pandas) | [`day93_files/`](day93_files/) |
+| 94 | Automating the Google Dinosaur Game (Selenium + OpenCV + pygame) | [`day94_files/`](day94_files/) |
 
 More days will be added as I complete and clean them up.
 
