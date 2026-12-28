@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Oops — Producer's Toolkit{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Oops</h1>
+  <p class="alert">{{ message }}</p>
+  <p><a href="{{ url_for('home') }}">← Back to the start</a></p>
+</section>
+{% endblock %}

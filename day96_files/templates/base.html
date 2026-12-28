@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Producer's Toolkit{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('home') }}">🎛️ Producer's Toolkit</a>
+    <nav>
+      <a href="{{ url_for('home') }}#search">Find chords</a>
+      <a href="{{ url_for('home') }}#kpop">K-pop</a>
+      <a href="{{ url_for('home') }}#tools">Tools</a>
+      <a href="{{ url_for('home') }}#api">API</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    Song data, artwork and previews from the <a href="https://performance-partners.apple.com/search-api">iTunes Search API</a>.
+    Keys, BPM and chords are estimated by my own code. Day 96 of 100 Days of Code.
+  </footer>
+</body>
+</html>

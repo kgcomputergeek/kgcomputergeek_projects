@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ song.title }} — Producer's Toolkit{% endblock %}
+{% block content %}
+<section class="song-head">
+  <img src="{{ song.artwork }}" alt="Cover art for {{ song.album }}" width="300" height="300">
+  <div>
+    <h1>{{ song.title }}</h1>
+    <p class="lead">{{ song.artist }}</p>
+    <p class="muted">{{ song.album }}{% if song.released %} · {{ song.released }}{% endif %}{% if song.genre %} · {{ song.genre }}{% endif %}</p>
+    <audio controls preload="none" src="{{ song.preview_url }}"></audio>
+    <p class="small"><a href="{{ url_for('api_analyze', id=song.id, view='html') }}">See this as JSON</a>
+      {% if song.itunes_url %} · <a href="{{ song.itunes_url }}">Open in Apple Music</a>{% endif %}</p>
+  </div>
+</section>
+
+{% if error %}
+<p class="alert">Couldn't analyze this preview: {{ error }}</p>
+{% else %}
+<section class="stats">
+  <div class="stat"><span class="label">Key</span><span class="value">{{ analysis.key }}</span></div>
+  <div class="stat"><span class="label">BPM</span><span class="value">{{ analysis.bpm or "?" }}</span>
+    {% if analysis.bpm_could_also_be %}<span class="small">or {{ analysis.bpm_could_also_be | join(" / ") }} (half / double time)</span>{% endif %}</div>
+  <div class="stat"><span class="label">Confidence</span><span class="value conf-{{ analysis.confidence }}">{{ analysis.confidence }}</span></div>
+</section>
+
+<section>
+  <h2>Main chords</h2>
+  <div class="chords">
+    {% for chord in analysis.main_chords %}
+    <div class="chord"><span class="name">{{ chord }}</span><span class="numeral">{{ analysis.numerals[loop.index0] }}</span>
+      {% if chord != analysis.main_chords_simple[loop.index0] %}<span class="small muted">plain: {{ analysis.main_chords_simple[loop.index0] }}</span>{% endif %}</div>
+    {% endfor %}
+  </div>
+  <p class="small muted">{{ analysis.note }}</p>
+</section>
+
+<section>
+  <h2>Chord timeline <span class="muted small">(first {{ analysis.seconds_analyzed }} seconds of the preview)</span></h2>
+  <div class="timeline">
+    {% for item in analysis.timeline %}
+    <span class="tl" style="flex-grow: {{ item.beats }}" title="{{ item.start_sec }}s, {{ item.beats }} beat{{ 's' if item.beats != 1 }}">{{ item.chord }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="two-col">
+  <div>
+    <h2>Chords in {{ analysis.key }}</h2>
+    <table>
+      <thead><tr><th>Numeral</th><th>Chord</th><th>Notes</th></tr></thead>
+      <tbody>
+      {% for c in analysis.chords_in_key.chords %}
+        <tr><td>{{ c.numeral }}</td><td><strong>{{ c.chord }}</strong></td><td>{{ c.notes | join(" ") }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="small muted">Scale: {{ analysis.scale | join(" ") }}</p>
+  </div>
+  {% if analysis.delay %}
+  <div>
+    <h2>Delay times at {{ analysis.bpm }} BPM</h2>
+    <table>
+      <thead><tr><th>Note</th><th>Straight</th><th>Dotted</th><th>Triplet</th></tr></thead>
+      <tbody>
+      {% for length, ms in analysis.delay.note_lengths.items() %}
+        <tr><td>{{ length }}</td><td>{{ ms.straight_ms }} ms</td><td>{{ ms.dotted_ms }} ms</td><td>{{ ms.triplet_ms }} ms</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="small muted">{{ analysis.delay.tip }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+<p><a href="{{ url_for('home') }}#search">← Search another song</a></p>
+{% endblock %}

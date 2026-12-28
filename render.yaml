@@ -65,3 +65,20 @@ services:
         generateValue: true
       - key: TZ               # so "due today" / "overdue" use Central time, not UTC
         value: America/Chicago
+
+  # Day 96: Producer's Toolkit (Flask + iTunes Search API + my own key/BPM/chord analyzer).
+  # No API keys needed. Memory is around 160 MB with musicpy (free plan = 512 MB).
+  - type: web
+    name: kgreen-producer-toolkit
+    runtime: python
+    plan: free
+    branch: master
+    rootDir: day96_files
+    buildCommand: pip install -r requirements.txt
+    # --preload loads numpy once before the worker starts (on my Mac the worker crashed importing it without this)
+    startCommand: gunicorn main:app --preload --workers 1 --threads 4 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true

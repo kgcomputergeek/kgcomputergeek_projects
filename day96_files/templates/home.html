@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_forms.html" import tool_forms with context %}
+{% block content %}
+<section class="hero" id="search">
+  <h1>Find the key, BPM &amp; chords of a song</h1>
+  <p class="lead">Search any song. I'll listen to its 30-second preview and estimate how it's built.</p>
+  <form class="search" action="{{ url_for('home') }}#search">
+    <input name="q" value="{{ query }}" placeholder="Song and artist, like Dynamite BTS" maxlength="100" aria-label="Song and artist" autofocus>
+    <button>Search</button>
+  </form>
+</section>
+
+{% if query %}
+<section>
+  <h2>Results for “{{ query }}”</h2>
+  {% if results %}
+  <div class="grid">
+    {% for song in results %}
+    <article class="card">
+      <img src="{{ song.artwork }}" alt="Cover art for {{ song.album }}" loading="lazy" width="300" height="300">
+      <div class="card-body">
+        <h3>{{ song.title }}</h3>
+        <p class="muted">{{ song.artist }}{% if song.released %} · {{ song.released }}{% endif %}</p>
+        <audio controls preload="none" src="{{ song.preview_url }}"></audio>
+        <a class="button" href="{{ url_for('song_page', track_id=song.id) }}">Find chords →</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No songs with previews found. Try adding the artist's name.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section id="kpop">
+  <h2>💜 K-pop corner</h2>
+  <p class="muted">Pick a group to see their songs, then find the chords.</p>
+  <div class="chips">
+    {% for group in kpop %}<a class="chip" href="{{ url_for('home', q=group) }}#search">{{ group }}</a>{% endfor %}
+  </div>
+</section>
+
+<section id="tools">
+  <h2>Producer tools</h2>
+  {{ tool_forms() }}
+</section>
+
+<section id="api">
+  <h2>The API</h2>
+  <p class="muted">Every tool is also a JSON endpoint. Click one to try it, or
+    <a href="{{ url_for('static', filename='producer_toolkit.postman_collection.json') }}" download>download the Postman collection</a>.</p>
+  <table>
+    <thead><tr><th>Endpoint</th><th>What it gives you</th></tr></thead>
+    <tbody>
+      {% for path, what in endpoints %}
+      <tr><td><a href="{{ path }}{{ '&' if '?' in path else '?' }}view=html"><code>{{ path }}</code></a></td><td>{{ what }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

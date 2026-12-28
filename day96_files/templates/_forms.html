@@ -1,0 +1,56 @@
+{# The five producer tools. Each is a plain GET form, so results have shareable links. #}
+{% macro note_select(name, selected="C") %}
+  <select name="{{ name }}" aria-label="Note">
+    {% for n in notes %}<option {% if n == selected %}selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+
+{% macro tool_forms(args={}) %}
+<div class="tools">
+  <form class="tool" action="{{ url_for('tools') }}">
+    <h3>Scale</h3>
+    <input type="hidden" name="tool" value="scale">
+    {{ note_select("root", args.get("root", "C")) }}
+    <select name="scale" aria-label="Scale">
+      {% for s in scales %}<option value="{{ s }}" {% if s == args.get('scale') %}selected{% endif %}>{{ s.replace('_', ' ') }}</option>{% endfor %}
+    </select>
+    <button>Show notes</button>
+  </form>
+
+  <form class="tool" action="{{ url_for('tools') }}">
+    <h3>Chords in a key</h3>
+    <input type="hidden" name="tool" value="key">
+    {{ note_select("root", args.get("root", "C")) }}
+    <select name="mode" aria-label="Major or minor">
+      <option {% if args.get('mode') != 'minor' %}selected{% endif %}>major</option>
+      <option {% if args.get('mode') == 'minor' %}selected{% endif %}>minor</option>
+    </select>
+    <button>Show chords</button>
+  </form>
+
+  <form class="tool" action="{{ url_for('tools') }}">
+    <h3>Delay times</h3>
+    <input type="hidden" name="tool" value="delay">
+    <label>BPM <input type="number" name="bpm" min="20" max="400" value="{{ args.get('bpm', 120) }}" required></label>
+    <button>Calculate</button>
+  </form>
+
+  <form class="tool" action="{{ url_for('tools') }}">
+    <h3>Transpose</h3>
+    <input type="hidden" name="tool" value="transpose">
+    <label>Notes or chords <input name="notes" value="{{ args.get('notes', 'Am,F,C,G') }}" maxlength="300" required></label>
+    <label>Semitones <input type="number" name="steps" min="-24" max="24" value="{{ args.get('steps', 3) }}" required></label>
+    <button>Transpose</button>
+  </form>
+
+  <form class="tool" action="{{ url_for('tools') }}">
+    <h3>Progression by mood</h3>
+    <input type="hidden" name="tool" value="progression">
+    {{ note_select("root", args.get("root", "C")) }}
+    <select name="mood" aria-label="Mood">
+      {% for m in moods + ['random'] %}<option {% if m == args.get('mood') %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+    <button>Make it</button>
+  </form>
+</div>
+{% endmacro %}

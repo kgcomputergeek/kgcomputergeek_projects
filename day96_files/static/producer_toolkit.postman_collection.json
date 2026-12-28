@@ -1,0 +1,547 @@
+{
+  "info": {
+    "name": "Producer's Toolkit API (Day 96)",
+    "description": "# Producer's Toolkit API (Day 96)\n\nFind the key, BPM and chords of any song, plus music-theory tools for producers.\nEvery request is a GET, with no body and no API key.\n\n## How to use this collection\n1. Start the site: in `day96_files`, run `~/.venvs/day96/bin/python main.py` (see the README's **Run it locally**)\n2. Click a request on the left, then **Send**\n3. To change a search, edit the values in the **Params** tab\n4. The **Test Results** tab shows the automatic checks that passed\n5. Run everything at once: right-click the collection → **Run collection**\n\n## Local vs live site\nAll URLs start with `{{base}}`. It's set to `http://127.0.0.1:5096` (your computer).\nTo use the live Render site: click the collection → **Variables** tab → change `base` to\n`https://kgreen-producer-toolkit.onrender.com` → **Save**.\nOn Render's free plan, the first request after it's been idle takes 30-60 seconds to wake it up.\n\n## Status codes\n- 200 = worked\n- 400 = bad input (the `error` message says what to fix)\n- 404 = not found\n- 422 = the song's preview couldn't be analyzed\n- 502 = Apple's iTunes API didn't answer; try again in a minute\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:5096",
+      "description": "Change to https://kgreen-producer-toolkit.onrender.com for the live site"
+    },
+    {
+      "key": "track_id",
+      "value": "1441164738",
+      "description": "Set automatically by Search songs (starts as Let It Be)"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Songs (iTunes + analysis)",
+      "description": "Search Apple's catalog and analyze songs.",
+      "item": [
+        {
+          "name": "Search songs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/search?q=Hype Boy NewJeans&limit=5",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Hype Boy NewJeans",
+                  "description": "Song and/or artist (max 100 characters)"
+                },
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "How many results (1-25)"
+                }
+              ]
+            },
+            "description": "Searches Apple's iTunes catalog. Each result has an `id` you can use with **Analyze a song (by id)**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has results\", () => { const body = pm.response.json(); pm.expect(body.results.length).to.be.above(0); });",
+                  "pm.test(\"Saves the first song's id for the next request\", () => { const body = pm.response.json(); pm.collectionVariables.set('track_id', body.results[0].id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analyze a song (by search)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/analyze?q=Let It Be Beatles",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "analyze"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Let It Be Beatles",
+                  "description": "Song and artist; the first match is analyzed"
+                }
+              ]
+            },
+            "description": "Listens to the song's 30-second preview and estimates its **BPM, key and chords**. Takes about 1 second (instant if cached).\n\n`main_chords` has full names (Cmaj7, Fsus2, C/E, named with musicpy); `main_chords_simple` has the plain major/minor version.\n\nAlso returns Roman numerals, a chord timeline, every chord in the key, the scale, and delay times at that BPM."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has a key and chords\", () => { const body = pm.response.json(); pm.expect(body.analysis.key).to.be.a('string'); pm.expect(body.analysis.main_chords.length).to.be.above(0); });",
+                  "pm.test(\"Has full and plain chord names\", () => { const a = pm.response.json().analysis; pm.expect(a.main_chords.length).to.eql(a.main_chords_simple.length); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analyze a song (by id)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/analyze?id={{track_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "analyze"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{track_id}}",
+                  "description": "iTunes track id. Filled in automatically when you run **Search songs** first"
+                }
+              ]
+            },
+            "description": "Same as above, but for an exact song. Run **Search songs** first: its test saves the first result's id into `{{track_id}}`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has a BPM\", () => { const body = pm.response.json(); pm.expect(body.analysis).to.have.property('bpm'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K-pop groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/kpop",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "kpop"
+              ]
+            },
+            "description": "The groups in the site's K-pop corner. Use any name with **Search songs**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has groups\", () => { const body = pm.response.json(); pm.expect(body.groups).to.include('BTS'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Producer tools",
+      "description": "Music theory: exact results, no internet needed.",
+      "item": [
+        {
+          "name": "Scale",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/scale/C/minor",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "scale",
+                "C",
+                "minor"
+              ]
+            },
+            "description": "Notes of a scale. Change the URL: `/api/scale/<note>/<scale>`.\n\nScales: major, minor, harmonic_minor, dorian, mixolydian, pentatonic_major, pentatonic_minor, blues. Notes: C, F#, Bb..."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"C minor notes\", () => { const body = pm.response.json(); pm.expect(body.notes).to.eql(['C','D','Eb','F','G','Ab','Bb']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chords in a key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/key/A/minor",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "key",
+                "A",
+                "minor"
+              ]
+            },
+            "description": "The 7 chords in a key with Roman numerals, plus the relative key. `/api/key/<note>/<major|minor>`"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"7 chords\", () => { const body = pm.response.json(); pm.expect(body.chords.length).to.eql(7); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chord notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/chord/Am7",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "chord",
+                "Am7"
+              ]
+            },
+            "description": "Notes in a chord. Works with major (C), minor (Cm), dim, maj7, m7 and 7 chords."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Am7 notes\", () => { const body = pm.response.json(); pm.expect(body.notes).to.eql(['A','C','E','G']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delay times",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/delay/120",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "delay",
+                "120"
+              ]
+            },
+            "description": "Delay/reverb times in milliseconds (straight, dotted, triplet) for 1/1 to 1/32 notes. `/api/delay/<bpm>` (20-400)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"1/8 at 120 BPM is 250 ms\", () => { const body = pm.response.json(); pm.expect(body.note_lengths['1/8'].straight_ms).to.eql(250); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transpose",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/transpose?notes=Am,F,C,G&steps=3",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "transpose"
+              ],
+              "query": [
+                {
+                  "key": "notes",
+                  "value": "Am,F,C,G",
+                  "description": "Notes or chords, separated by commas"
+                },
+                {
+                  "key": "steps",
+                  "value": "3",
+                  "description": "Semitones up (positive) or down (negative), -24 to 24"
+                }
+              ]
+            },
+            "description": "Moves notes or chords up or down."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Transposed up 3\", () => { const body = pm.response.json(); pm.expect(body.transposed).to.eql(['Cm','Ab','Eb','Bb']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Progression by mood",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/progression?key=Eb&mood=dreamy",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "progression"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "Eb",
+                  "description": "Any note"
+                },
+                {
+                  "key": "mood",
+                  "value": "dreamy",
+                  "description": "happy, uplifting, nostalgic, dreamy, classic, sad, dark, epic, or random"
+                }
+              ]
+            },
+            "description": "A ready-made chord progression. `dreamy` is the K-pop/J-pop 'royal road' (IV-V-iii-vi)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"4 chords\", () => { const body = pm.response.json(); pm.expect(body.chords.length).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Error examples",
+      "description": "What bad input looks like. These tests expect errors, so they pass.",
+      "item": [
+        {
+          "name": "Bad note (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/scale/H",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "scale",
+                "H"
+              ]
+            },
+            "description": "Shows what a mistake looks like: status 400 and an `error` message."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Explains the problem\", () => { const body = pm.response.json(); pm.expect(body.error).to.include('isn'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad BPM (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/delay/5",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "delay",
+                "5"
+              ]
+            },
+            "description": "BPM must be 20-400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has an error\", () => { const body = pm.response.json(); pm.expect(body).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown mood (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/progression?mood=angry",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "progression"
+              ],
+              "query": [
+                {
+                  "key": "mood",
+                  "value": "angry",
+                  "description": "Not a real mood"
+                }
+              ]
+            },
+            "description": "Lists the moods you can use."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Lists moods\", () => { const body = pm.response.json(); pm.expect(body.error).to.include('happy'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No song found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/analyze?q=zzqxqzzqzqxx",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "analyze"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzqxqzzqzqxx",
+                  "description": "Nonsense search"
+                }
+              ]
+            },
+            "description": "When iTunes has no match."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Has an error\", () => { const body = pm.response.json(); pm.expect(body).to.have.property('error'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

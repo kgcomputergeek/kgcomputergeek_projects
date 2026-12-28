@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_forms.html" import tool_forms with context %}
+{% block title %}Tools — Producer's Toolkit{% endblock %}
+{% block content %}
+<section class="result">
+  {% if error %}
+    <p class="alert">{{ error }}</p>
+  {% elif tool == "scale" %}
+    <h1>{{ result.root }} {{ result.scale.replace('_', ' ') }} scale</h1>
+    <div class="chords">{% for n in result.notes %}<div class="chord"><span class="name">{{ n }}</span></div>{% endfor %}</div>
+  {% elif tool == "key" %}
+    <h1>Chords in {{ result.key }}</h1>
+    <div class="chords">
+      {% for c in result.chords %}<div class="chord"><span class="name">{{ c.chord }}</span><span class="numeral">{{ c.numeral }}</span><span class="small">{{ c.notes | join(" ") }}</span></div>{% endfor %}
+    </div>
+    <p class="muted">Relative {{ "minor" if result.relative_minor else "major" }}: {{ result.relative_minor or result.relative_major }}</p>
+  {% elif tool == "delay" %}
+    <h1>Delay times at {{ result.bpm }} BPM</h1>
+    <p class="muted">1 beat = {{ result.one_beat_ms }} ms · 1 bar (4/4) = {{ result.one_bar_4_4_seconds }} s</p>
+    <table>
+      <thead><tr><th>Note</th><th>Straight</th><th>Dotted</th><th>Triplet</th></tr></thead>
+      <tbody>{% for length, ms in result.note_lengths.items() %}
+        <tr><td>{{ length }}</td><td>{{ ms.straight_ms }} ms</td><td>{{ ms.dotted_ms }} ms</td><td>{{ ms.triplet_ms }} ms</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <p class="small muted">{{ result.tip }}</p>
+  {% elif tool == "transpose" %}
+    <h1>Transposed {{ "up" if result.semitones >= 0 else "down" }} {{ result.semitones | abs }} semitone{{ "s" if result.semitones | abs != 1 }}</h1>
+    <p class="muted">{{ result.original | join(" ") }} →</p>
+    <div class="chords">{% for n in result.transposed %}<div class="chord"><span class="name">{{ n }}</span></div>{% endfor %}</div>
+  {% elif tool == "progression" %}
+    <h1>A {{ result.mood }} progression in {{ result.key }}</h1>
+    <p class="muted">{{ result.nickname }}</p>
+    <div class="chords">
+      {% for c in result.chords %}<div class="chord"><span class="name">{{ c }}</span><span class="numeral">{{ result.numerals[loop.index0] }}</span></div>{% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<section id="tools">
+  <h2>Try another</h2>
+  {{ tool_forms(args) }}
+</section>
+{% endblock %}
