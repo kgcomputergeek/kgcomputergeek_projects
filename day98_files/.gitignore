@@ -1,0 +1,5 @@
+# Day 98 - keep secrets and generated files out of the repo
+__pycache__/
+*.pyc
+creds.env
+.env

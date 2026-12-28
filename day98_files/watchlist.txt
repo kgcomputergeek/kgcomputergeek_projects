@@ -1,0 +1,23 @@
+# Artists the release radar checks every week.
+# One per line:   Name | iTunes artist id
+# The id is optional, but many names are shared (there are two "ATEEZ"s and three "IVE"s
+# on iTunes), so the id makes sure it's the right one. Lines starting with # are skipped.
+# To find an id: search the artist on music.apple.com - it's the number at the end of the link.
+
+ATEEZ | 1439301205
+ITZY | 1451964345
+Stray Kids | 1304823362
+NewJeans | 1635469693
+aespa | 1540251304
+LE SSERAFIM | 1616740364
+TWICE | 1203816887
+BTS | 883131348
+BLACKPINK | 1141774019
+SEVENTEEN | 999644772
+IVE | 1594159996
+ENHYPEN | 1541011620
+TOMORROW X TOGETHER | 1454642552
+i-dle | 1378887586
+
+# Me! So my own releases show up too.
+KGCOMPUTERGEEK | 1646829094

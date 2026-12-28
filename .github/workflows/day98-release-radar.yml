@@ -1,0 +1,36 @@
+# Day 98: runs my K-pop New Release Radar (day98_files/release_radar.py) every Friday.
+# GitHub runs it on its own computers, so my Mac can be off.
+# Email settings come from the repo's secrets (Settings > Secrets and variables > Actions):
+#   EMAIL, plus RESEND_API_KEY or EMAIL_PASSWORD. Without them it still writes the report.
+name: Day 98 - New Release Radar
+
+on:
+  schedule:
+    - cron: "0 14 * * 5"      # Fridays 14:00 UTC = 8:00 AM Central (Birmingham, winter time)
+  workflow_dispatch:           # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: day98_files
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python release_radar.py --days 7
+        env:
+          EMAIL: ${{ secrets.EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+      - uses: actions/upload-artifact@v4   # the report is downloadable from the run's page
+        with:
+          name: release-radar-report
+          path: day98_files/reports/
