@@ -23,6 +23,8 @@ from beginner scripts up through Flask web apps.
 | [Producer's Toolkit](day96_files/) ([live site](https://kgreen-producer-toolkit.onrender.com)) | 96 | Flask website + JSON API on the iTunes Search API: listens to any song's preview to estimate its key, BPM and chords, plus music-theory tools for producers and a K-pop corner |
 | [Music Store](day97_files/) ([live site](https://kgreen-music-store.onrender.com)) | 97 | My portfolio site with a music production store added: cart, accounts (Flask-Login), and Stripe Checkout in test mode |
 | [New Release Radar](day98_files/) | 98 | Weekly automation (GitHub Actions): finds new K-pop releases on iTunes, analyzes each with my Day 96 API, and emails me a key/BPM/chords digest |
+| [Space Race Analysis](day99_files/) | 99 | Notebook (pandas + Plotly): 4,300+ launches since 1957, the Cold War race, costs, failure rates, plus launches up to 2026 from the Launch Library 2 API |
+| [Fatal Force Analysis](day100_files/) | 100 | Notebook (pandas + Plotly + Seaborn): Washington Post police-shootings data combined with US Census poverty, education and race data |
 
 ## Course progress challenging but worth it
 
@@ -47,6 +49,8 @@ from beginner scripts up through Flask web apps.
 | 96 | Custom API based website (Flask + iTunes API + numpy audio analysis) | [`day96_files/`](day96_files/) |
 | 97 | Online shop (Flask + Flask-Login + SQLAlchemy + Stripe Checkout) | [`day97_files/`](day97_files/) |
 | 98 | Custom automation (iTunes API + my Producer's Toolkit API + GitHub Actions) | [`day98_files/`](day98_files/) |
+| 99 | Analyse and visualise the Space Race (pandas + Plotly, Colab notebook) | [`day99_files/`](day99_files/) |
+| 100 | Analyse deaths involving police in the US (pandas + Plotly + Seaborn, Colab notebook) | [`day100_files/`](day100_files/) |
 
 More days will be added as I complete and clean them up.
 
