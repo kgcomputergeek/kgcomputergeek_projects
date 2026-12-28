@@ -1,0 +1,13 @@
+{% include "header.html" %}
+
+  <main class="main">
+    {% with crumb=heading %}{% include "_page_title.html" %}{% endwith %}
+    <section class="store section">
+      <div class="container empty-state">
+        <p>{{ text }}</p>
+        <a href="{{ url_for('home') }}" class="btn-store">Go home</a>
+      </div>
+    </section>
+  </main>
+
+{% include "footer.html" %}

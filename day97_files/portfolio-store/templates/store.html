@@ -1,0 +1,43 @@
+{% include "header.html" %}
+
+  <main class="main">
+    {% with heading="Music Production Store", crumb="Store" %}{% include "_page_title.html" %}{% endwith %}
+
+    <section id="store" class="store section">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Custom Tracks</h2>
+        <p>Pick a length, add it to your cart, and after checkout tell me what you want made.
+          Every track is produced just for you.</p>
+      </div>
+
+      <div class="container">
+        <div class="row gy-4">
+          {% for slug, product in products.items() %}
+          <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+            <div class="product-card h-100">
+              <i class="bi {{ product.icon }} product-icon" aria-hidden="true"></i>
+              <h3>{{ product.name }}</h3>
+              <p class="product-length"><i class="bi bi-clock" aria-hidden="true"></i> {{ product.length }}</p>
+              <p class="product-price">{{ money(product.price_cents) }} <span>/ track</span></p>
+              <p class="product-desc">{{ product.description }}</p>
+              <form action="{{ url_for('cart_add', slug=slug) }}" method="post" class="add-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="qty-{{ slug }}">How many</label>
+                <input type="number" id="qty-{{ slug }}" name="quantity" value="1" min="1" max="{{ max_quantity }}">
+                <button type="submit" class="btn-store"><i class="bi bi-cart-plus" aria-hidden="true"></i> Add to cart</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <p class="store-note">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          Checkout needs an account so you can see your orders and send me details about your tracks.
+          Payments are handled by Stripe, so your card number never touches this site.
+        </p>
+      </div>
+    </section>
+  </main>
+
+{% include "footer.html" %}

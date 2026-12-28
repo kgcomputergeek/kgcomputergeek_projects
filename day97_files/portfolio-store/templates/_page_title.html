@@ -1,0 +1,31 @@
+{# Day 97: page title bar + messages, shared by the store pages.
+   Use: {% with heading="Cart", crumb="Cart" %}{% include "_page_title.html" %}{% endwith %} #}
+    <div class="page-title dark-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">{{ heading }}</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li class="current">{{ crumb }}</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    {% if test_mode %}
+    <div class="test-banner" role="note">
+      <i class="bi bi-cone-striped" aria-hidden="true"></i>
+      <strong>Test mode:</strong> no real money is charged. At checkout use card
+      <code>4242 4242 4242 4242</code>, any future date, any CVC.
+    </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container flash-list" role="status">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}

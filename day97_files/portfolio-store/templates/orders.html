@@ -1,0 +1,36 @@
+{% include "header.html" %}
+
+  <main class="main">
+    {% with heading="My Orders", crumb="My Orders" %}{% include "_page_title.html" %}{% endwith %}
+
+    <section class="store section">
+      <div class="container" data-aos="fade-up">
+        {% if orders %}
+        <div class="table-responsive">
+          <table class="cart-table">
+            <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Tracks</th><th scope="col">Total</th><th scope="col">Details sent?</th></tr></thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <td><a href="{{ url_for('order_detail', order_id=order.id) }}"><strong>#{{ order.id }}</strong></a></td>
+                <td>{{ order.paid_at.strftime("%b %d, %Y") }}</td>
+                <td>{% for item in order.items %}{{ item.quantity }} × {{ item.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                <td>{{ money(order.total_cents) }}</td>
+                <td>{% if order.brief %}<span class="pill pill-ok">Yes</span>{% else %}<a href="{{ url_for('order_detail', order_id=order.id) }}" class="pill pill-todo">Add details</a>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-bag" aria-hidden="true"></i>
+          <p>No orders yet.</p>
+          <a href="{{ url_for('store') }}" class="btn-store">Browse the music store</a>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+{% include "footer.html" %}

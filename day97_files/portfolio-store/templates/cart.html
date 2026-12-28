@@ -1,0 +1,66 @@
+{% include "header.html" %}
+
+  <main class="main">
+    {% with heading="Your Cart", crumb="Cart" %}{% include "_page_title.html" %}{% endwith %}
+
+    <section class="store section">
+      <div class="container" data-aos="fade-up">
+        {% if lines %}
+        <form action="{{ url_for('cart_update') }}" method="post" id="cart-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+        <div class="table-responsive">
+          <table class="cart-table">
+            <thead>
+              <tr><th scope="col">Track</th><th scope="col">Price</th><th scope="col">How many</th><th scope="col">Total</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr>
+            </thead>
+            <tbody>
+              {% for line in lines %}
+              <tr>
+                <td><i class="bi {{ line.product.icon }}" aria-hidden="true"></i>
+                  <strong>{{ line.product.name }}</strong><br><span class="muted">{{ line.product.length }}</span></td>
+                <td>{{ money(line.product.price_cents) }}</td>
+                <td>
+                  <label class="visually-hidden" for="qty-{{ line.slug }}">How many {{ line.product.name }}</label>
+                  <input type="number" form="cart-form" id="qty-{{ line.slug }}" name="qty-{{ line.slug }}"
+                         value="{{ line.quantity }}" min="0" max="{{ max_quantity }}" class="qty-input">
+                </td>
+                <td><strong>{{ money(line.line_cents) }}</strong></td>
+                <td>
+                  <form action="{{ url_for('cart_remove', slug=line.slug) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-link-danger"><i class="bi bi-trash" aria-hidden="true"></i> Remove</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr><th scope="row" colspan="3">Total</th><td colspan="2"><strong class="cart-total">{{ money(total) }}</strong></td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="cart-actions">
+          <button type="submit" form="cart-form" class="btn-outline"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Update cart</button>
+          <a href="{{ url_for('store') }}" class="btn-outline"><i class="bi bi-arrow-left" aria-hidden="true"></i> Keep shopping</a>
+          <form action="{{ url_for('checkout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-store btn-big">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              {% if current_user.is_authenticated %}Check out with Stripe{% else %}Log in to check out{% endif %}
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-cart" aria-hidden="true"></i>
+          <p>Your cart is empty.</p>
+          <a href="{{ url_for('store') }}" class="btn-store">Browse the music store</a>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+{% include "footer.html" %}

@@ -82,3 +82,27 @@ services:
         value: 3.13.1
       - key: SECRET_KEY
         generateValue: true
+
+  # Day 97: my portfolio + a music production store (Flask-Login + Stripe Checkout, TEST MODE ONLY).
+  # Free plan: accounts and orders (SQLite) reset when the service restarts or redeploys.
+  - type: web
+    name: kgreen-music-store
+    runtime: python
+    plan: free
+    branch: master
+    rootDir: day97_files/portfolio-store
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: STRIPE_SECRET_KEY      # sk_test_... only - the app refuses live keys
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET  # optional (whsec_...)
+        sync: false
+      - key: EMAIL                  # optional: contact form + new order emails
+        sync: false
+      - key: RESEND_API_KEY         # optional
+        sync: false

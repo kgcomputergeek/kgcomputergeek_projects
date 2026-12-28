@@ -1,0 +1,43 @@
+{% include "header.html" %}
+
+  <main class="main">
+    {% if mode == "register" %}
+      {% with heading="Create an account", crumb="Sign up" %}{% include "_page_title.html" %}{% endwith %}
+    {% else %}
+      {% with heading="Log in", crumb="Log in" %}{% include "_page_title.html" %}{% endwith %}
+    {% endif %}
+
+    <section class="store section">
+      <div class="container" data-aos="fade-up">
+        <form method="post" class="auth-card">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if next_page %}<input type="hidden" name="next" value="{{ next_page }}">{% endif %}
+
+          {% if mode == "register" %}
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="80" required autocomplete="name">
+          {% endif %}
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="254" required autocomplete="email">
+
+          <label for="password">Password{% if mode == "register" %} <span class="muted">(at least 8 characters)</span>{% endif %}</label>
+          <input type="password" id="password" name="password" required
+                 {% if mode == "register" %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+
+          {% if mode == "register" %}
+          <label for="confirm">Type the password again</label>
+          <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password">
+          <button type="submit" class="btn-store btn-big">Create account</button>
+          <p class="switch">Already have an account? <a href="{{ url_for('login', next=next_page) }}">Log in</a></p>
+          {% else %}
+          <label class="remember"><input type="checkbox" name="remember" value="1"> Keep me logged in</label>
+          <button type="submit" class="btn-store btn-big">Log in</button>
+          <p class="switch">New here? <a href="{{ url_for('register', next=next_page) }}">Create an account</a></p>
+          {% endif %}
+        </form>
+      </div>
+    </section>
+  </main>
+
+{% include "footer.html" %}

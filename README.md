@@ -20,7 +20,8 @@ from beginner scripts up through Flask web apps.
 | [Book Scraper](day93_files/) | 93 | Scrapy spider that collects 1,000 books (price, rating, stock, category) into a CSV, plus a pandas report |
 | [Dino Bot](day94_files/) | 94 | Bot that plays the Chrome T-Rex game by reading its pixels (Selenium + OpenCV), with a pygame "robot vision" window |
 | [Lipstick Invaders](day95_files/) | 95 | pygame space shooter with my own art and sounds: marching alien formation, crumbling barriers, bonus ship, and a Top 5 scoreboard |
-| [Producer's Toolkit](day96_files/) | 96 | Flask website + JSON API on the iTunes Search API: listens to any song's preview to estimate its key, BPM and chords, plus music-theory tools for producers and a K-pop corner |
+| [Producer's Toolkit](day96_files/) ([live site](https://kgreen-producer-toolkit.onrender.com)) | 96 | Flask website + JSON API on the iTunes Search API: listens to any song's preview to estimate its key, BPM and chords, plus music-theory tools for producers and a K-pop corner |
+| [Music Store](day97_files/) ([live site](https://kgreen-music-store.onrender.com)) | 97 | My portfolio site with a music production store added: cart, accounts (Flask-Login), and Stripe Checkout in test mode |
 
 ## Course progress challenging but worth it
 
@@ -43,6 +44,7 @@ from beginner scripts up through Flask web apps.
 | 94 | Automating the Google Dinosaur Game (Selenium + OpenCV + pygame) | [`day94_files/`](day94_files/) |
 | 95 | Space Invaders game (pygame) | [`day95_files/`](day95_files/) |
 | 96 | Custom API based website (Flask + iTunes API + numpy audio analysis) | [`day96_files/`](day96_files/) |
+| 97 | Online shop (Flask + Flask-Login + SQLAlchemy + Stripe Checkout) | [`day97_files/`](day97_files/) |
 
 More days will be added as I complete and clean them up.
 
